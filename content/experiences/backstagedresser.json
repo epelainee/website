@@ -1,0 +1,18 @@
+{
+  "id": "backstagedresser",
+  "title": "Backstage Fashion Dresser",
+  "org": "Vancouver Fashion Week",
+  "subcategories": [
+    "crea-visual"
+  ],
+  "dates": "October 2026",
+  "location": "Vancouver, Canada",
+  "blurb": "Spring/Summer 2027",
+  "order": 0,
+  "links": [
+    {
+      "label": "Vancouver Fashion Week",
+      "url": "https://www.vanfashionweek.com/"
+    }
+  ]
+}

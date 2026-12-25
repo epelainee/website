@@ -28,6 +28,8 @@ type State = {
   searchQuery: string
   /** Whether the search field is expanded (query can still filter when closed). */
   searchOpen: boolean
+  /** Center chrome: “N Total Entries”. Visitor preference; persists in localStorage. */
+  entriesVisible: boolean
   /** Private export checklist overlay. */
   exportOpen: boolean
   /** Experience ids checked for print. */
@@ -41,6 +43,8 @@ type State = {
   toggleRing: () => void
   setSearchQuery: (q: string) => void
   setSearchOpen: (open: boolean) => void
+  setEntriesVisible: (visible: boolean) => void
+  toggleEntriesVisible: () => void
   setExportOpen: (open: boolean) => void
   toggleExportId: (id: string) => void
   setExportSelectedIds: (ids: string[]) => void
@@ -56,6 +60,25 @@ type State = {
 // subcategory next; entering a subcategory closes it for visibility.
 const afterChoice = { selectedId: null as string | null }
 
+const ENTRIES_VISIBLE_KEY = 'galaxy-entries-visible'
+
+function loadEntriesVisible(): boolean {
+  try {
+    return localStorage.getItem(ENTRIES_VISIBLE_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
+function persistEntriesVisible(visible: boolean) {
+  try {
+    localStorage.setItem(ENTRIES_VISIBLE_KEY, visible ? '1' : '0')
+  } catch {
+    /* private mode */
+  }
+}
+
+// Search / help / export reset; entriesVisible is a browser preference and stays.
 const leaveGalaxy = {
   phase: 'intro' as Phase,
   ringOpen: false,
@@ -77,6 +100,7 @@ export const useStore = create<State>((set, get) => ({
   ringOpen: false,
   searchQuery: '',
   searchOpen: false,
+  entriesVisible: loadEntriesVisible(),
   exportOpen: false,
   exportSelectedIds: [],
   helpOpen: false,
@@ -101,6 +125,16 @@ export const useStore = create<State>((set, get) => ({
   toggleRing: () => set((s) => ({ ringOpen: !s.ringOpen })),
   setSearchQuery: (q) => set({ searchQuery: q }),
   setSearchOpen: (open) => set({ searchOpen: open }),
+  setEntriesVisible: (visible) => {
+    persistEntriesVisible(visible)
+    set({ entriesVisible: visible })
+  },
+  toggleEntriesVisible: () =>
+    set((s) => {
+      const entriesVisible = !s.entriesVisible
+      persistEntriesVisible(entriesVisible)
+      return { entriesVisible }
+    }),
   setExportOpen: (open) => set({ exportOpen: open }),
   toggleExportId: (id) =>
     set((s) => {

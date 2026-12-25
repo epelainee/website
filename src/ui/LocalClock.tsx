@@ -40,18 +40,21 @@ function formatDate(d: Date) {
  * Galaxy chrome:
  * - Left: local time
  * - Center (desktop) / top-right (mobile): entry count — hidden while search
- *   is open; long-press opens search on touch
+ *   is open, or when toggled off (`#` / click); long-press opens search on touch
  * - Right (desktop): date
  */
 export function LocalClock() {
   const phase = useStore((s) => s.phase)
   const searchOpen = useStore((s) => s.searchOpen)
+  const entriesVisible = useStore((s) => s.entriesVisible)
   const visible = phase === 'galaxy'
   const setSearchOpen = useStore((s) => s.setSearchOpen)
+  const toggleEntriesVisible = useStore((s) => s.toggleEntriesVisible)
   const { experiences } = useContent()
   const { compact } = useViewport()
   const [now, setNow] = useState(() => new Date())
   const holdRef = useRef<number | null>(null)
+  const holdFiredRef = useRef(false)
   const totalEntries = compact
     ? `${experiences.length} Entries`
     : `${experiences.length} Total Entries`
@@ -68,6 +71,23 @@ export function LocalClock() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!visible) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '#' || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (
+        t &&
+        (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+      )
+        return
+      e.preventDefault()
+      toggleEntriesVisible()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [visible, toggleEntriesVisible])
+
   const clearHold = () => {
     if (holdRef.current === null) return
     window.clearTimeout(holdRef.current)
@@ -76,11 +96,21 @@ export function LocalClock() {
 
   const onEntriesPointerDown = (e: ReactPointerEvent) => {
     if (e.pointerType === 'mouse') return
+    holdFiredRef.current = false
     clearHold()
     holdRef.current = window.setTimeout(() => {
       holdRef.current = null
+      holdFiredRef.current = true
       setSearchOpen(true)
     }, SEARCH_HOLD_MS)
+  }
+
+  const onEntriesClick = () => {
+    if (holdFiredRef.current) {
+      holdFiredRef.current = false
+      return
+    }
+    toggleEntriesVisible()
   }
 
   if (!visible) return null
@@ -107,7 +137,10 @@ export function LocalClock() {
           onPointerUp={clearHold}
           onPointerCancel={clearHold}
           onPointerLeave={clearHold}
+          onClick={onEntriesClick}
           onContextMenu={(e) => e.preventDefault()}
+          aria-hidden={!entriesVisible}
+          title={entriesVisible ? 'Hide entry count' : 'Show entry count'}
           style={{
             ...chrome,
             top: 'max(1.25rem, env(safe-area-inset-top))',
@@ -118,6 +151,7 @@ export function LocalClock() {
             cursor: 'default',
             WebkitUserSelect: 'none',
             userSelect: 'none',
+            opacity: entriesVisible ? 1 : 0,
             ...(compact
               ? {
                   right: 'max(1.25rem, env(safe-area-inset-right))',

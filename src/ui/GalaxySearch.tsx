@@ -7,6 +7,7 @@ import { useViewport } from './useViewport'
  * entry count (see LocalClock). No chrome when closed.
  *
  * Takes the center slot while open (entry count hides for that time).
+ * `#` toggles the count independently; it stays off until shown again.
  * Desktop keeps time + date on the sides; compact uses side insets so the
  * field doesn’t collide with the clock.
  */

@@ -1,0 +1,17 @@
+{
+  "id": "marshill",
+  "title": "Writer",
+  "org": "Mars Hill",
+  "subcategories": [
+    "hum-literature"
+  ],
+  "dates": "December 2026",
+  "blurb": "The Architecture of Normality, featured in MH Vol. 31 2026",
+  "order": 2,
+  "links": [
+    {
+      "label": "Read the article here!",
+      "url": "https://issuu.com/marshillonline/docs/tangible_final/23"
+    }
+  ]
+}
